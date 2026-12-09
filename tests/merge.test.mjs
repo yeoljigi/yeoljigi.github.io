@@ -135,6 +135,56 @@ test('기록 링크 — 줄이지 않은 꼴 · 깨진 글', async () => {
   assert.equal(share.fromHash(''), null);
 });
 
+test('기록 링크 — 보낼 아이의 최근 삭제 표시만 담는다', () => {
+  const now = Date.now();
+  store._setState({
+    children: [{ id: 'c1', name: '하율' }, { id: 'c2', name: '서아' }],
+    entries: [temp('a', 5, 38.5), temp('s', 1, 38, { childId: 'c2' })],
+    removed: {
+      legacy: new Date(now - 3600_000).toISOString(),
+      old: { at: new Date(now - 80 * 3600_000).toISOString(), childId: 'c1' },
+    },
+  });
+  store.removeEntry('a');
+  store.removeChild('c2');
+  const { removed } = store.get();
+  assert.equal(removed.a.childId, 'c1');
+  assert.equal(removed.s.childId, 'c2');
+  assert.deepEqual(store.sharePack('c1', 72, new Date(removed.a.at)).removed, { a: removed.a });
+});
+
+test('기록 링크 — 받는 아이에게만 삭제 표시를 적용하고 다른 아이의 기록 ID는 건드리지 않는다', () => {
+  store._setState({
+    children: [{ id: 'c1', name: '하율' }, { id: 'c2', name: '서아' }],
+    entries: [temp('a', 5, 38.5), temp('b', 4, 38), temp('s', 1, 38, { childId: 'c2' })],
+  });
+  const r = store.mergeData({
+    app: 'yeoljigi', children: [{ id: 'other', name: '하율' }, { id: 'c2', name: '서아' }],
+    removed: {
+      a: { at: at(0), childId: 'other' },
+      b: at(0),
+      s: { at: at(0), childId: 'other' },
+      unrelated: { at: at(0), childId: 'c2' },
+    },
+  }, { fromLink: true });
+  assert.equal(r.removed, 1);
+  assert.deepEqual(store.get().entries.map((e) => e.id), ['b', 's']);
+  assert.deepEqual(store.get().removed, { a: { at: at(0), childId: 'c1' } });
+});
+
+test('yeoljigi.v1 — 예전 저장 자료를 읽고 백업 합치기에서 삭제 기록을 되살리지 않는다', () => {
+  const children = [{ id: 'c1', name: '하율' }];
+  store.load({ getItem(key) {
+    assert.equal(key, 'yeoljigi.v1');
+    return JSON.stringify({ schema: 1, children, entries: [temp('b', 4, 38)], removed: { a: at(1) } });
+  } });
+  assert.equal(store.get().schema, 1);
+  assert.equal(store.get().entries[0].id, 'b');
+  assert.deepEqual(JSON.parse(store.exportJson()).removed, { a: { at: at(1), childId: null } });
+  assert.deepEqual(store.sharePack('c1', 72, new Date(at(0))).removed, {});
+  assert.equal(store.mergeData(backup({ children, entries: [temp('a', 5, 38.5)] })).entries, 0);
+});
+
 test('물 기록 — 진료용 요약에 한 줄로, 증상 목록에는 넣지 않는다', () => {
   const now = new Date(at(0));
   const history = [

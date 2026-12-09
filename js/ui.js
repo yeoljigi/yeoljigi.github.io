@@ -199,13 +199,14 @@ export async function shareFile(file) {
   toast(t('그림을 저장했어요.'));
 }
 
-export function confirmSheet({ title, text, ok = t('확인'), danger = false }) {
+export function confirmSheet({ title, text, note, ok = t('확인'), danger = false }) {
   return new Promise((resolve) => {
     let done = false;
     const el = sheet({
       onClose: () => { if (!done) { done = true; resolve(false); } },
       title,
-      body: `<p class="muted" style="margin:0">${esc(text)}</p>`,
+      body: `<p class="muted" style="margin:0">${esc(text)}</p>
+        ${note ? `<p class="muted" style="margin:10px 0 0">${esc(note)}</p>` : ''}`,
       footer: `<button class="btn" data-no>${esc(t('취소'))}</button><button class="btn ${danger ? 'danger' : 'primary'}" data-yes>${esc(ok)}</button>`,
     });
     const finish = (v) => { if (!done) { done = true; resolve(v); closeSheet(); } };

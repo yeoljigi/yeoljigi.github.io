@@ -208,6 +208,7 @@ export const EN = {
   '홈 화면의 열지기에 합치려면 이 글을 닫고, 링크를 복사해 열지기 → 설정 → 「받은 기록 링크 붙여 넣기」로 넣으세요.':
     'To merge into the home-screen Yeoljigi, close this, copy the link, and use Yeoljigi → Settings → “Paste a records link”.',
   '가족이 보낸 기록': 'Records from family',
+  '링크를 받은 사람은 누구나 기록을 읽을 수 있어요.': 'Anyone with the link can read these records.',
   '{sent}{name}의 기록이에요 — 체온 {temp} · 해열제 {med} · 증상 {sym}건. 이 휴대폰 기록에 더해요. 지금 기록은 지우지 않아요.':
     '{sent}Records for {name}: temperature {temp} · medicine {med} · symptoms {sym}. They will be added to this phone. Nothing here is deleted.',
   '기록을 합치지 못했어요.': 'Could not merge the records.',
