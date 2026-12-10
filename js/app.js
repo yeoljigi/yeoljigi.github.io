@@ -708,10 +708,11 @@ async function receiveShare(code) {
   const ios = env.iosNotInstalled() ? ` ${t('홈 화면의 열지기에 합치려면 이 글을 닫고, 링크를 복사해 열지기 → 설정 → 「받은 기록 링크 붙여 넣기」로 넣으세요.')}` : '';
   const ok = await confirmSheet({ title: t('가족이 보낸 기록'), ok: t('합치기'),
     text: `${t('{sent}{name}의 기록이에요 — 체온 {temp} · 해열제 {med} · 증상 {sym}건. 이 휴대폰 기록에 더해요. 지금 기록은 지우지 않아요.',
-      { sent, name: kid.name, temp: n('temp'), med: n('med'), sym: n('symptom') })}${ios}` });
+      { sent, name: kid.name, temp: n('temp'), med: n('med'), sym: n('symptom') })}${ios}`,
+    note: t('링크를 받은 사람은 누구나 기록을 읽을 수 있어요.') });
   if (!ok) return;
   try {
-    const r = store.mergeData(raw);
+    const r = store.mergeData(raw, { fromLink: true });
     if (r.kids[0]) store.setActive(r.kids[0]);
     toast(mergedText(r));
     go('home');

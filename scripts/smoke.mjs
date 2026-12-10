@@ -157,6 +157,8 @@ try {
   await open(link.slice(base.length));
   await wait(400);
   if (!(await evaluate(`document.querySelector('.sheet h3')?.textContent === '가족이 보낸 기록'`))) errors.push('기록 링크로 열었는데 합치기를 묻지 않음');
+  if (!(await evaluate(`Array.from(document.querySelectorAll('.sheet p')).some(
+    (p) => p.textContent === '링크를 받은 사람은 누구나 기록을 읽을 수 있어요.')`))) errors.push('기록 링크 공개 범위 안내가 없음');
   await shot('share-receive');
   await click('.sheet [data-yes]', '합치기 단추');
   const temps = await evaluate(`(async () => (await import('./js/store.js')).get().entries.filter((e) => e.type === 'temp').length)()`);
