@@ -128,6 +128,7 @@ export const EN = {
   '홈 화면 앱(아이폰)에서 링크가 브라우저로 열릴 때': 'When a link opens in the browser instead of the home-screen app (iPhone)',
   '기록 보관': 'Backup',
   '백업 파일 저장': 'Save a backup file',
+  '이 백업은 더 새 열지기에서 만들어졌어요. 앱을 새로 고친 뒤 다시 불러오세요.': 'This backup was made by a newer yeoljigi. Refresh the app, then load it again.',
   '기록 표 파일(CSV) 저장': 'Save records as a spreadsheet file (CSV)',
   '기록 표 파일을 저장했어요.': 'Saved the records spreadsheet file.',
   '열지기-{name}-기록-{date}.csv': 'yeoljigi-{name}-records-{date}.csv',

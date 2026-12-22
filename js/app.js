@@ -648,8 +648,8 @@ root.addEventListener('change', async (ev) => {
         applyTheme();
         toast(t('아이 {kids}명 · 기록 {n}건을 불러왔어요.', { kids: r.children, n: r.entries }));
       }
-    } catch {
-      toast(t('열지기 백업 파일이 아니거나 깨졌어요.'));
+    } catch (err) {
+      toast(err?.code === 'newer' ? t('이 백업은 더 새 열지기에서 만들어졌어요. 앱을 새로 고친 뒤 다시 불러오세요.') : t('열지기 백업 파일이 아니거나 깨졌어요.'));
     }
   }
 });
