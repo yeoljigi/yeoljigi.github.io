@@ -7,9 +7,11 @@
   --line: #e6e1da;
   --text: #1d2230;
   --text-2: #5b6272;
-  --text-3: #8b91a0;
+  --text-3: #5f6679;
   --brand: #ff7a59;
-  --brand-ink: #ffffff;
+  --brand-ink: #1d2230;
+  /* 글자로 쓰는 진한 색 — 바탕 셋(bg · surface · surface-2) 위에서 4.5:1 이상. 칠하는 면과 아이콘은 위의 기본 색을 쓴다 */
+  --ink-brand: #ad4419; --ink-ok: #17784a; --ink-info: #2763b5; --ink-mild: #8a6500; --ink-fever: #a84a0d; --ink-high: #c4262a;
   --brand-soft: #ffe9e2;
   --focus: #4f8cff;
 
@@ -44,8 +46,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f1218; --surface: #181c25; --surface-2: #212633; --line: #2a303d;
-    --text: #eef0f5; --text-2: #aab1c0; --text-3: #7c8496;
-    --brand: #ff8a6b; --brand-ink: #1a0f0b; --brand-soft: #3a2420; --focus: #7aa7ff;
+    --text: #eef0f5; --text-2: #aab1c0; --text-3: #8c93a3;
+    --brand: #ff8a6b; --brand-ink: #1a0f0b; --brand-soft: #3a2420; --focus: #7aa7ff; --ink-brand: #ff8a6b; --ink-ok: #4cd28f; --ink-info: #7aa7ff; --ink-mild: #f2c94c; --ink-fever: #ff9a55; --ink-high: #ff6b6b;
     --ok: #4cd28f; --ok-soft: #173326; --info: #7aa7ff; --info-soft: #1b2741;
     --mild: #f2c94c; --mild-soft: #3a3115; --fever: #ff9a55; --fever-soft: #3d2516;
     --high: #ff6b6b; --high-soft: #431d1f; --severe: #ff5c95; --severe-soft: #45162a;
@@ -56,8 +58,8 @@
 }
 :root[data-theme="dark"] {
   --bg: #0f1218; --surface: #181c25; --surface-2: #212633; --line: #2a303d;
-  --text: #eef0f5; --text-2: #aab1c0; --text-3: #7c8496;
-  --brand: #ff8a6b; --brand-ink: #1a0f0b; --brand-soft: #3a2420; --focus: #7aa7ff;
+  --text: #eef0f5; --text-2: #aab1c0; --text-3: #8c93a3;
+  --brand: #ff8a6b; --brand-ink: #1a0f0b; --brand-soft: #3a2420; --focus: #7aa7ff; --ink-brand: #ff8a6b; --ink-ok: #4cd28f; --ink-info: #7aa7ff; --ink-mild: #f2c94c; --ink-fever: #ff9a55; --ink-high: #ff6b6b;
   --ok: #4cd28f; --ok-soft: #173326; --info: #7aa7ff; --info-soft: #1b2741;
   --mild: #f2c94c; --mild-soft: #3a3115; --fever: #ff9a55; --fever-soft: #3d2516;
   --high: #ff6b6b; --high-soft: #431d1f; --severe: #ff5c95; --severe-soft: #45162a;
@@ -116,7 +118,7 @@ button { cursor: pointer; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: calc(12px * var(--fs)); font-weight: 600;
 }
 .tabs button svg { width: 24px; height: 24px; }
-.tabs button[aria-current="page"] { color: var(--brand); }
+.tabs button[aria-current="page"] { color: var(--ink-brand); }
 
 /* ── 아이 고르기 ─────────────────────────────── */
 .kids { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
@@ -149,11 +151,11 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px;
   font-size: calc(13px * var(--fs)); font-weight: 800;
 }
-.tone-ok { color: var(--ok); } .bg-ok { background: var(--ok-soft); color: var(--ok); }
-.tone-info { color: var(--info); } .bg-info { background: var(--info-soft); color: var(--info); }
-.tone-mild { color: var(--mild); } .bg-mild { background: var(--mild-soft); color: var(--mild); }
-.tone-fever { color: var(--fever); } .bg-fever { background: var(--fever-soft); color: var(--fever); }
-.tone-high { color: var(--high); } .bg-high { background: var(--high-soft); color: var(--high); }
+.tone-ok { color: var(--ink-ok); } .bg-ok { background: var(--ok-soft); color: var(--ink-ok); }
+.tone-info { color: var(--ink-info); } .bg-info { background: var(--info-soft); color: var(--ink-info); }
+.tone-mild { color: var(--ink-mild); } .bg-mild { background: var(--mild-soft); color: var(--ink-mild); }
+.tone-fever { color: var(--ink-fever); } .bg-fever { background: var(--fever-soft); color: var(--ink-fever); }
+.tone-high { color: var(--ink-high); } .bg-high { background: var(--high-soft); color: var(--ink-high); }
 .tone-severe { color: var(--severe); } .bg-severe { background: var(--severe-soft); color: var(--severe); }
 
 .empty-now { display: flex; gap: 14px; align-items: center; }
@@ -193,7 +195,7 @@ button { cursor: pointer; }
 .alert.warn .ico { color: var(--fever); }
 .alert.info { background: var(--info-soft); }
 .alert.info .ico { color: var(--info); }
-.alert a.call { display: inline-flex; margin-top: 8px; font-weight: 800; color: var(--high); text-decoration: none; }
+.alert a.call { display: inline-flex; margin-top: 8px; font-weight: 800; color: var(--ink-high); text-decoration: none; }
 
 /* 그래프 */
 .chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
@@ -233,7 +235,7 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface-2); color: var(--text);
 }
 .btn.primary { background: var(--brand); color: var(--brand-ink); }
-.btn.danger { background: var(--high-soft); color: var(--high); }
+.btn.danger { background: var(--high-soft); color: var(--ink-high); }
 .btn.ghost { background: none; color: var(--text-2); }
 .btn.block { width: 100%; }
 .btn.sm { height: 38px; font-size: calc(14px * var(--fs)); border-radius: 10px; padding: 0 12px; }
@@ -258,7 +260,7 @@ textarea.input { height: 84px; padding: 12px 14px; resize: vertical; }
   font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text-2);
 }
 .chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
-.chip.urgent { border-color: color-mix(in srgb, var(--high) 45%, var(--line)); color: var(--high); }
+.chip.urgent { border-color: color-mix(in srgb, var(--high) 45%, var(--line)); color: var(--ink-high); }
 .chip.urgent[aria-pressed="true"] { background: var(--high); border-color: var(--high); color: #fff; }
 
 /* 숫자 다이얼(체온 · 양) */
@@ -288,7 +290,7 @@ textarea.input { height: 84px; padding: 12px 14px; resize: vertical; }
 .sheet footer .btn { flex: 1; }
 
 .check { border-radius: 12px; padding: 10px 12px; font-size: calc(14px * var(--fs)); margin-top: 10px; }
-.check.ok { background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+.check.ok { background: var(--ok-soft); color: var(--ink-ok); font-weight: 700; }
 .check.info { background: var(--info-soft); }
 .check.warn { background: var(--fever-soft); }
 .check.block { background: var(--high-soft); }
@@ -315,7 +317,7 @@ textarea.input { height: 84px; padding: 12px 14px; resize: vertical; }
   background: var(--text); color: var(--surface); border-radius: 14px; padding: 12px 14px 12px 16px; font-weight: 700; font-size: calc(14px * var(--fs));
   display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow); max-width: calc(100vw - 32px); animation: rise .2s ease-out;
 }
-.toast button { border: 0; background: none; color: var(--brand); font-weight: 800; padding: 4px; }
+.toast button { border: 0; background: none; color: var(--ink-brand); font-weight: 800; padding: 4px; }
 
 /* 안내 띠(카카오톡 안 · 저장 못 함 · 설치) */
 .banner {
@@ -345,7 +347,7 @@ textarea.input { height: 84px; padding: 12px 14px; resize: vertical; }
 .switch:checked::after { transform: translateX(20px); }
 
 .prose { font-size: calc(14px * var(--fs)); color: var(--text-2); }
-.prose a { color: var(--info); }
+.prose a { color: var(--ink-info); }
 .prose h3 { font-size: calc(15px * var(--fs)); color: var(--text); margin: 14px 0 6px; }
 .prose ul { margin: 6px 0; padding-left: 18px; }
 .prose li { margin: 3px 0; }
@@ -368,6 +370,6 @@ textarea.input { height: 84px; padding: 12px 14px; resize: vertical; }
   padding: 0; border-bottom: 3px dashed transparent; border-radius: 0; color: inherit;
 }
 .dial-input:focus { outline: none; border-bottom-color: var(--brand); }
-.dial-input[aria-invalid="true"] { color: var(--high); border-bottom-color: var(--high); }
+.dial-input[aria-invalid="true"] { color: var(--ink-high); border-bottom-color: var(--high); }
 /* 닫히는 창은 누르기를 받지 않는다 — 저장을 두 번 눌러 기록이 둘 생기지 않게 */
 .sheet:not(.open) { pointer-events: none; }
