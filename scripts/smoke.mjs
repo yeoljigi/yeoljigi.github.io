@@ -130,6 +130,13 @@ try {
     await shot(`calc-${i + 1}`);
   }
 
+  // 기록 목록 종류 거르기 — 해열제만 · 다시 전체
+  await open();
+  await click('[data-view=log]');
+  await click('[data-kind=med]', '기록 종류 해열제 단추');
+  if (!(await evaluate(`document.querySelector('[data-kind=med]').getAttribute('aria-pressed') === 'true'`))) errors.push('종류 거르기 단추가 눌린 상태가 안 됨');
+  await click('[data-kind=all]', '기록 종류 전체 단추');
+
   if (process.env.SHOTS) {
     for (const lang of ['ko', 'en']) {
       for (const theme of ['light', 'dark']) {
@@ -198,6 +205,9 @@ try {
   await click('[data-share]');
   await click('[data-text-lang=ko]', '요약 한국어 단추');
   if (!(await evaluate(`/최근 72시간 기록/.test(document.querySelector('.sheet textarea').value)`))) errors.push('영어 화면에서 요약을 한국어로 바꾸지 못함');
+  // 기록 표 파일(CSV) — 저장 알림이 영어로 떠야 한다(파일 내용은 시험 tests/csv.test.mjs)
+  await click('[data-csv]', '기록 표 파일 저장 단추');
+  if (!(await evaluate(`/spreadsheet/.test(document.querySelector('.toast')?.textContent || '')`))) errors.push('영어 화면에서 표 파일 저장 알림이 없음');
   await evaluate(`(async () => (await import('./js/store.js')).setSetting('lang', 'ko'))()`);
   await open();
   if (await evaluate(`document.querySelector('[data-view=home] span').textContent`) !== '홈') errors.push('한국어로 되돌리지 못함');
