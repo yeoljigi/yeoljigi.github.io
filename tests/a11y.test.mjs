@@ -30,16 +30,11 @@ const MODES = {
   dark: tokensIn(css, ':root[data-theme="dark"] {'),
 };
 const BACKGROUNDS = ['bg', 'surface', 'surface-2'];
-const TEXT = ['text', 'text-2', 'text-3', 'brand', 'ok', 'mild', 'fever', 'info', 'high', 'severe'];
+// 글자로 쓰는 색 — 칠하는 면과 아이콘 색(기본 토큰)이 아니라 글자용 진한 토큰을 잰다
+const TEXT = ['text', 'text-2', 'text-3', 'ink-brand', 'ink-ok', 'ink-mild', 'ink-fever', 'ink-info', 'ink-high', 'severe'];
 
-// 알려진 미달 — 지금 잰 값의 바닥. 이보다 나빠지면 실패하고, 고쳐서 기준을 넘기면 여기서 지운다.
-// (0.9.1 까지의 밝은 화면 — 디자인 검토 docs/design-review.md 에 옮김. 고칠지는 사용자가 정한다.)
-const KNOWN_LOW = {
-  light: {
-    'text-3': 2.7, brand: 2.2, ok: 2.9, mild: 2.3, fever: 2.5, info: 3.5, high: 3.6,
-  },
-  dark: { 'text-3': 4.0 },
-};
+// 알려진 미달 — 2026-12-22 에 모두 기준(4.5:1)을 넘겨 비운다. 새로 미달이 생기면 여기에 바닥을 적지 말고 색을 고친다.
+const KNOWN_LOW = { light: {}, dark: {} };
 
 test('글자색 대비 — 본문 글자(text · text-2)는 밝게 · 어둡게 모두 바탕 셋 위에서 4.5:1 이상', () => {
   for (const [mode, t] of Object.entries(MODES)) {
@@ -67,8 +62,7 @@ test('글자색 대비 — 다크 모드의 모든 글자색은 4.5:1 이상, �
     }
     // 큰 단추 글자 — 주 단추(코랄 바탕 · 흰 글자)
     const button = contrast(t['brand-ink'], t.brand);
-    const floor = mode === 'light' ? 2.5 : 4.5;
-    assert.ok(button >= floor, `${mode} brand-ink on brand = ${button.toFixed(2)}:1 (바닥 ${floor})`);
+    assert.ok(button >= 4.5, `${mode} brand-ink on brand = ${button.toFixed(2)}:1`);
   }
 });
 
