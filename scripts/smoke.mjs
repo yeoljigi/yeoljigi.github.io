@@ -198,6 +198,9 @@ try {
   await click('[data-share]');
   await click('[data-text-lang=ko]', '요약 한국어 단추');
   if (!(await evaluate(`/최근 72시간 기록/.test(document.querySelector('.sheet textarea').value)`))) errors.push('영어 화면에서 요약을 한국어로 바꾸지 못함');
+  // 기록 표 파일(CSV) — 저장 알림이 영어로 떠야 한다(파일 내용은 시험 tests/csv.test.mjs)
+  await click('[data-csv]', '기록 표 파일 저장 단추');
+  if (!(await evaluate(`/spreadsheet/.test(document.querySelector('.toast')?.textContent || '')`))) errors.push('영어 화면에서 표 파일 저장 알림이 없음');
   await evaluate(`(async () => (await import('./js/store.js')).setSetting('lang', 'ko'))()`);
   await open();
   if (await evaluate(`document.querySelector('[data-view=home] span').textContent`) !== '홈') errors.push('한국어로 되돌리지 못함');

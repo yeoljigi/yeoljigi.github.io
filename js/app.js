@@ -5,6 +5,7 @@ import {
   feverEpisode, feverLevel, groupLog, lastTagged, tempTrend,
 } from './dose.js';
 import { chartImage, tempChart } from './chart.js';
+import { recordsCsv } from './csv.js';
 import { HELP_EN } from './en.js';
 import * as i18n from './i18n.js';
 import { isEn, name, t } from './i18n.js';
@@ -463,7 +464,8 @@ async function shareSummary() {
         <button type="button" data-text-lang="ko" lang="ko" aria-pressed="false">한국어</button></span>
         <span class="small faint">${t('한국 병원에서는 한국어로 보여 주세요.')}</span></div>` : ''}
       <textarea class="input" readonly style="height:260px;font-size:calc(14px * var(--fs))" aria-label="${t('요약')}">${esc(text)}</textarea>
-      <button class="link" data-send-link style="margin-top:10px">${icon('share', 16)} ${t('가족 휴대폰과 기록 합치기 — 기록 링크 보내기')}</button>`,
+      <button class="link" data-send-link style="margin-top:10px">${icon('share', 16)} ${t('가족 휴대폰과 기록 합치기 — 기록 링크 보내기')}</button>
+      <button class="link" data-csv style="margin-top:10px">${icon('download', 16)} ${t('기록 표 파일(CSV) 저장')}</button>`,
     footer: `<button class="btn" data-copy>${icon('copy', 20)} ${t('복사')}</button>
       <button class="btn" data-png>${icon('image', 20)} ${t('그래프')}</button>
       ${navigator.share ? `<button class="btn primary" data-send>${icon('share', 20)} ${t('보내기')}</button>` : ''}`,
@@ -486,6 +488,8 @@ async function shareSummary() {
       toast(t('그림을 만들지 못했어요.'));
     }
   });
+  // 표 파일 — 병원에서 엑셀 · 구글 시트로 열 수 있게(아이 한 명의 전체 기록)
+  $('[data-csv]', el).addEventListener('click', () => exportRecords(child));
   $('[data-copy]', el).addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(text); toast(t('복사했어요.')); } catch {
       $('textarea', el).select(); toast(t('글을 길게 눌러 복사하세요.'));
@@ -721,16 +725,29 @@ async function receiveShare(code) {
   }
 }
 
-function exportBackup() {
-  const blob = new Blob([store.exportJson()], { type: 'application/json' });
+function saveFile(blob, filename) {
   const a = document.createElement('a');
-  const d = new Date();
   a.href = URL.createObjectURL(blob);
-  a.download = t('열지기-백업-{date}.json', { date: `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}` });
+  a.download = filename;
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+const stampDay = () => {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function exportBackup() {
+  saveFile(new Blob([store.exportJson()], { type: 'application/json' }), t('열지기-백업-{date}.json', { date: stampDay() }));
   toast(t('백업 파일을 저장했어요.'));
+}
+
+function exportRecords(child) {
+  const text = recordsCsv(child, store.get().entries);
+  saveFile(new Blob([text], { type: 'text/csv;charset=utf-8' }), t('열지기-{name}-기록-{date}.csv', { name: child.name, date: stampDay() }));
+  toast(t('기록 표 파일을 저장했어요.'));
 }
 
 // ── 시작 ───────────────────────────────────

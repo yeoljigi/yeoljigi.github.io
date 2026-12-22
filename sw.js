@@ -4,9 +4,9 @@
 const CACHE = 'yeoljigi-0.9.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/chart.js', 'js/dose.js', 'js/en.js', 'js/env.js', 'js/i18n.js', 'js/notify.js', 'js/report.js', 'js/share.js', 'js/sheets.js',
+  'js/app.js', 'js/chart.js', 'js/csv.js', 'js/dose.js', 'js/en.js', 'js/env.js', 'js/i18n.js', 'js/notify.js', 'js/report.js', 'js/share.js', 'js/sheets.js',
   'js/store.js', 'js/ui.js',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (e) => {
