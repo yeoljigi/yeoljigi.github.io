@@ -5,6 +5,7 @@ import {
   feverEpisode, feverLevel, groupLog, lastTagged, tempTrend,
 } from './dose.js';
 import { chartImage, tempChart } from './chart.js';
+import { recordsCsv } from './csv.js';
 import { HELP_EN } from './en.js';
 import * as i18n from './i18n.js';
 import { isEn, name, t } from './i18n.js';
@@ -30,6 +31,7 @@ const NOT_DEVICE = '본 제품은 의료기기가 아니므로 질병 유무를 
 const notDevice = () => (isEn() ? `${esc(t(NOT_DEVICE))}<br><span lang="ko">${esc(NOT_DEVICE)}</span>` : esc(NOT_DEVICE));
 let view = 'home';
 let range = 24;
+let logKind = 'all'; // 기록 목록 거르기 — all · temp · med · symptom (세션 안에서만)
 const calcState = { medId: null };
 
 const root = $('#app');
@@ -200,8 +202,9 @@ function logView() {
   const child = store.activeChild();
   if (!child) return welcome();
   const history = store.entriesOf(child.id);
+  const shown = store.byKind(history, logKind);
   const groups = [];
-  for (const e of history) {
+  for (const e of shown) {
     const label = dayLabel(e.at);
     if (!groups.length || groups[groups.length - 1].label !== label) groups.push({ label, items: [] });
     groups[groups.length - 1].items.push(e);
@@ -211,8 +214,11 @@ function logView() {
       <span class="seg" role="group" aria-label="${t('기간')}">${[24, 72, 168].map((h) => `<button type="button" data-range="${h}"
         aria-pressed="${range === h}">${h === 24 ? t('{h}시간', { h: 24 }) : t('{n}일', { n: h / 24 })}</button>`).join('')}</span></h2>
       ${tempChart(history, { hours: range, now: new Date() })}</section>
+    ${history.length ? `<div class="chips" role="group" aria-label="${t('종류')}" style="margin:0 0 12px">${[['all', '전체'], ['temp', '체온'], ['med', '해열제'], ['symptom', '증상']]
+      .map(([k, l]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${logKind === k}">${t(l)}</button>`).join('')}</div>` : ''}
     ${groups.length ? groups.map((g) => `<div class="day">${esc(g.label)}</div>
       <div class="rows">${g.items.map((e) => rowHtml(e)).join('')}</div>`).join('')
+    : history.length ? `<div class="card" style="text-align:center"><p class="muted" style="margin:6px 0 0">${t('이 종류의 기록이 없어요.')}</p></div>`
     : `<div class="card" style="text-align:center"><p class="muted" style="margin:6px 0 14px">${t('아직 기록이 없어요.')}</p>
         <button class="btn primary" data-new="temp">${t('체온 기록하기')}</button></div>`}`;
   return shell(inner, t('{name} 기록', { name: child.name }), `<button class="icon-btn" data-share aria-label="${t('진료용 요약 보내기')}">${icon('share')}</button>`);
@@ -315,6 +321,10 @@ function settingsView() {
           : t('앱이 열려 있거나 뒤에 남아 있을 때 울려요. 완전히 닫으면 울리지 않아요.')}</small></span>
         <input type="checkbox" class="switch" data-notify ${s.settings.notify && perm === 'granted' ? 'checked' : ''}
           ${perm === 'unsupported' || perm === 'denied' ? 'disabled' : ''} aria-label="${t('알림 켜기')}"></label></div>
+    <div class="item" style="flex-wrap:wrap"><span class="grow"><b>${t('열이 나는 동안 체온 재기 알림')}</b>
+        <small>${t('정해 둔 간격이 되면 「체온 재 보세요」 라고 알려요. 알림을 켜 두어야 울리고, 해열제와는 관계없어요.')}</small></span>
+      <span class="seg" role="group" aria-label="${t('체온 재기 간격')}" style="margin-top:8px">${[[0, '끔'], [2, '2시간'], [3, '3시간'], [4, '4시간']]
+        .map(([h, l]) => `<button type="button" data-measure="${h}" aria-pressed="${s.settings.measureEvery === h}">${t(l)}</button>`).join('')}</span></div>
 
     <div class="section-title">${t('화면')}</div><div class="list">
       <div class="item"><span class="grow"><b>${t('언어')}</b>${isEn() ? '' : '<small lang="en">Language</small>'}</span>
@@ -463,7 +473,8 @@ async function shareSummary() {
         <button type="button" data-text-lang="ko" lang="ko" aria-pressed="false">한국어</button></span>
         <span class="small faint">${t('한국 병원에서는 한국어로 보여 주세요.')}</span></div>` : ''}
       <textarea class="input" readonly style="height:260px;font-size:calc(14px * var(--fs))" aria-label="${t('요약')}">${esc(text)}</textarea>
-      <button class="link" data-send-link style="margin-top:10px">${icon('share', 16)} ${t('가족 휴대폰과 기록 합치기 — 기록 링크 보내기')}</button>`,
+      <button class="link" data-send-link style="margin-top:10px">${icon('share', 16)} ${t('가족 휴대폰과 기록 합치기 — 기록 링크 보내기')}</button>
+      <button class="link" data-csv style="margin-top:10px">${icon('download', 16)} ${t('기록 표 파일(CSV) 저장')}</button>`,
     footer: `<button class="btn" data-copy>${icon('copy', 20)} ${t('복사')}</button>
       <button class="btn" data-png>${icon('image', 20)} ${t('그래프')}</button>
       ${navigator.share ? `<button class="btn primary" data-send>${icon('share', 20)} ${t('보내기')}</button>` : ''}`,
@@ -486,6 +497,8 @@ async function shareSummary() {
       toast(t('그림을 만들지 못했어요.'));
     }
   });
+  // 표 파일 — 병원에서 엑셀 · 구글 시트로 열 수 있게(아이 한 명의 전체 기록)
+  $('[data-csv]', el).addEventListener('click', () => exportRecords(child));
   $('[data-copy]', el).addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(text); toast(t('복사했어요.')); } catch {
       $('textarea', el).select(); toast(t('글을 길게 눌러 복사하세요.'));
@@ -590,6 +603,8 @@ root.addEventListener('click', async (ev) => {
     const entry = store.get().entries.find((e) => e.id === d.entry);
     if (child && entry) editEntry(child, entry);
   } else if (d.range) { range = Number(d.range); render(); }
+  else if (d.measure !== undefined) { store.setSetting('measureEvery', Number(d.measure)); }
+  else if (d.kind) { logKind = d.kind; render(); }
   else if ('share' in d) shareSummary();
   else if ('helpDose' in d) helpDose();
   else if ('helpEr' in d) helpEr();
@@ -638,8 +653,8 @@ root.addEventListener('change', async (ev) => {
         applyTheme();
         toast(t('아이 {kids}명 · 기록 {n}건을 불러왔어요.', { kids: r.children, n: r.entries }));
       }
-    } catch {
-      toast(t('열지기 백업 파일이 아니거나 깨졌어요.'));
+    } catch (err) {
+      toast(err?.code === 'newer' ? t('이 백업은 더 새 열지기에서 만들어졌어요. 앱을 새로 고친 뒤 다시 불러오세요.') : t('열지기 백업 파일이 아니거나 깨졌어요.'));
     }
   }
 });
@@ -721,16 +736,29 @@ async function receiveShare(code) {
   }
 }
 
-function exportBackup() {
-  const blob = new Blob([store.exportJson()], { type: 'application/json' });
+function saveFile(blob, filename) {
   const a = document.createElement('a');
-  const d = new Date();
   a.href = URL.createObjectURL(blob);
-  a.download = t('열지기-백업-{date}.json', { date: `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}` });
+  a.download = filename;
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+const stampDay = () => {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function exportBackup() {
+  saveFile(new Blob([store.exportJson()], { type: 'application/json' }), t('열지기-백업-{date}.json', { date: stampDay() }));
   toast(t('백업 파일을 저장했어요.'));
+}
+
+function exportRecords(child) {
+  const text = recordsCsv(child, store.get().entries);
+  saveFile(new Blob([text], { type: 'text/csv;charset=utf-8' }), t('열지기-{name}-기록-{date}.csv', { name: child.name, date: stampDay() }));
+  toast(t('기록 표 파일을 저장했어요.'));
 }
 
 // ── 시작 ───────────────────────────────────

@@ -42,7 +42,7 @@ const REMOVED_MAX = 3000;
 
 function blank() {
   return { schema: SCHEMA, children: [], meds: DEFAULT_MEDS.map((m) => ({ ...m })), entries: [], removed: {},
-    settings: { activeChildId: null, theme: 'system', notify: false, site: '귀', text: 'md', lang: 'auto' } };
+    settings: { activeChildId: null, theme: 'system', notify: false, site: '귀', text: 'md', lang: 'auto', measureEvery: 0 } };
 }
 
 export const uid = (prefix = 'e') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -161,6 +161,9 @@ export function normalize(data) {
   out.settings.notify = Boolean(out.settings.notify);
   if (!TEXT_SIZES[out.settings.text]) out.settings.text = 'md';
   if (!['auto', 'ko', 'en'].includes(out.settings.lang)) out.settings.lang = 'auto';
+  // 열이 나는 동안 체온 재기 간격(시간) — 0 은 끔. 그 밖의 값은 끔으로
+  if (![0, 2, 3, 4].includes(Number(out.settings.measureEvery))) out.settings.measureEvery = 0;
+  out.settings.measureEvery = Number(out.settings.measureEvery);
   if (!out.children.some((c) => c.id === out.settings.activeChildId)) {
     out.settings.activeChildId = out.children[0] ? out.children[0].id : null;
   }
@@ -187,6 +190,12 @@ export function activeChild() {
 
 export function entriesOf(childId) {
   return state.entries.filter((e) => e.childId === childId).sort((a, b) => (a.at < b.at ? 1 : -1));
+}
+
+// 기록 목록의 종류 거르기 — 'all' 이면 그대로. 종류는 저장된 type(temp · med · symptom)
+export const KIND_TYPES = { temp: 'temp', med: 'med', symptom: 'symptom' };
+export function byKind(entries, kind) {
+  return kind === 'all' || !KIND_TYPES[kind] ? entries : entries.filter((e) => e.type === KIND_TYPES[kind]);
 }
 
 export function setActive(childId) {
@@ -261,10 +270,16 @@ export function exportJson() {
 
 /** 열지기 백업 · 기록 링크인지 보고 읽는다. 아이가 없으면 받지 않는다. */
 export function readBackup(raw) {
-  // 아무 JSON 이나 불러와 지금 기록을 지우지 않게 — 열지기 백업이고 아이가 있어야 쓴다
-  if (!raw || raw.app !== 'yeoljigi' || !Array.isArray(raw.children)) throw new Error('열지기 백업 파일이 아닙니다.');
+  // 아무 JSON 이나 불러와 지금 기록을 지우지 않게 — 열지기 백업이고 아이가 있어야 쓴다.
+  // 오류에는 code 를 붙여 화면이 이유에 맞는 말을 고르게 한다(not-backup · newer · no-children).
+  const fail = (code, message) => Object.assign(new Error(message), { code });
+  if (!raw || raw.app !== 'yeoljigi' || !Array.isArray(raw.children)) throw fail('not-backup', '열지기 백업 파일이 아닙니다.');
+  // 꼴 번호가 있으면 정수 1 이상이어야 한다. 번호가 없는 옛 백업은 받는다.
+  if (raw.schema !== undefined && (!Number.isInteger(raw.schema) || raw.schema < 1)) throw fail('not-backup', '열지기 백업 꼴 번호가 잘못됐습니다.');
+  // 이 판보다 새 꼴로 쓴 백업은 읽다가 기록을 잘못 옮길 수 있으니 거부한다
+  if (raw.schema > SCHEMA) throw fail('newer', '이 백업은 더 새 열지기에서 만들어졌어요. 앱을 새로 고친 뒤 다시 불러오세요.');
   const data = normalize(raw);
-  if (!data.children.length) throw new Error('백업에 아이가 없습니다.');
+  if (!data.children.length) throw fail('no-children', '백업에 아이가 없습니다.');
   return data;
 }
 
