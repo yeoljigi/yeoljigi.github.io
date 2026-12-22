@@ -373,6 +373,19 @@ export function feverEpisode(history, now = new Date()) {
   return { start: new Date(start), lastFever: new Date(lastFever), hours: (lastFever - start) / HOUR };
 }
 
+/**
+ * 열이 나는 동안 「체온 재기」를 정해 둔 간격(시간)으로 다시 권할 때 — 마지막으로 잰 때 + 간격.
+ * 열이 나는 중이 아니거나(feverEpisode 가 없음) 간격이 0 이면 null. 투약 시각과는 상관없다.
+ */
+export function measureDue(history, every, now = new Date()) {
+  if (!(Number(every) > 0)) return null;
+  if (!feverEpisode(history, now)) return null;
+  const temps = history.filter((e) => e.type === 'temp' && Number.isFinite(Number(e.temp)) && ms(e.at) <= ms(now))
+    .sort((a, b) => ms(b.at) - ms(a.at));
+  if (!temps.length) return null;
+  return new Date(ms(temps[0].at) + Number(every) * HOUR);
+}
+
 /** 지금 짚어 줄 것 — urgent(바로 병원) · warn(진료 권장). */
 export function alertsFor(child, history, now = new Date()) {
   const out = [];

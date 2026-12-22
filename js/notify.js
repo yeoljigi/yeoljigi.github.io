@@ -4,7 +4,7 @@
 // 웹은 앱을 닫아 두면 정해진 시각에 알림을 띄우는 방법이 없다(예약 알림 API 가 표준이 아니다). 그래서 화면이 열려 있거나
 // 뒤에 남아 있는 동안만 울린다고 화면에 그대로 적는다.
 
-import { HOUR } from './dose.js';
+import { HOUR, measureDue } from './dose.js';
 import { t } from './i18n.js';
 import * as store from './store.js';
 import { toast } from './ui.js';
@@ -57,5 +57,8 @@ export function reschedule() {
         plan(recheck, `recheck-${child.id}`, t('{name} 체온 재기', { name: child.name }), t('해열제를 먹인 지 1시간 — 체온을 다시 재 보세요.'));
       }
     }
+    // 열이 나는 동안 정해 둔 간격으로 체온 재기 권하기(설정 · 기본 끔). 투약 시각과 무관하다.
+    const due = measureDue(history, settings.measureEvery);
+    if (due) plan(due, `measure-${child.id}`, t('{name} 체온 재기', { name: child.name }), t('정해 둔 간격이 됐어요 — 체온을 다시 재 보세요.'));
   }
 }

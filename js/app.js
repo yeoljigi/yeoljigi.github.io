@@ -321,6 +321,10 @@ function settingsView() {
           : t('앱이 열려 있거나 뒤에 남아 있을 때 울려요. 완전히 닫으면 울리지 않아요.')}</small></span>
         <input type="checkbox" class="switch" data-notify ${s.settings.notify && perm === 'granted' ? 'checked' : ''}
           ${perm === 'unsupported' || perm === 'denied' ? 'disabled' : ''} aria-label="${t('알림 켜기')}"></label></div>
+    <div class="item" style="flex-wrap:wrap"><span class="grow"><b>${t('열이 나는 동안 체온 재기 알림')}</b>
+        <small>${t('정해 둔 간격이 되면 「체온 재 보세요」 라고 알려요. 알림을 켜 두어야 울리고, 해열제와는 관계없어요.')}</small></span>
+      <span class="seg" role="group" aria-label="${t('체온 재기 간격')}" style="margin-top:8px">${[[0, '끔'], [2, '2시간'], [3, '3시간'], [4, '4시간']]
+        .map(([h, l]) => `<button type="button" data-measure="${h}" aria-pressed="${s.settings.measureEvery === h}">${t(l)}</button>`).join('')}</span></div>
 
     <div class="section-title">${t('화면')}</div><div class="list">
       <div class="item"><span class="grow"><b>${t('언어')}</b>${isEn() ? '' : '<small lang="en">Language</small>'}</span>
@@ -599,6 +603,7 @@ root.addEventListener('click', async (ev) => {
     const entry = store.get().entries.find((e) => e.id === d.entry);
     if (child && entry) editEntry(child, entry);
   } else if (d.range) { range = Number(d.range); render(); }
+  else if (d.measure !== undefined) { store.setSetting('measureEvery', Number(d.measure)); }
   else if (d.kind) { logKind = d.kind; render(); }
   else if ('share' in d) shareSummary();
   else if ('helpDose' in d) helpDose();

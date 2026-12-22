@@ -130,6 +130,12 @@ try {
     await shot(`calc-${i + 1}`);
   }
 
+  // 열이 나는 동안 체온 재기 간격 — 3시간 고르고 다시 끔
+  await open();
+  await click('[data-view=settings]');
+  await click('[data-measure="3"]', '체온 재기 간격 3시간');
+  if (!(await evaluate(`document.querySelector('[data-measure="3"]').getAttribute('aria-pressed') === 'true'`))) errors.push('체온 재기 간격 단추가 눌리지 않음');
+  await click('[data-measure="0"]', '체온 재기 간격 끔');
   // 기록 목록 종류 거르기 — 해열제만 · 다시 전체
   await open();
   await click('[data-view=log]');

@@ -42,7 +42,7 @@ const REMOVED_MAX = 3000;
 
 function blank() {
   return { schema: SCHEMA, children: [], meds: DEFAULT_MEDS.map((m) => ({ ...m })), entries: [], removed: {},
-    settings: { activeChildId: null, theme: 'system', notify: false, site: '귀', text: 'md', lang: 'auto' } };
+    settings: { activeChildId: null, theme: 'system', notify: false, site: '귀', text: 'md', lang: 'auto', measureEvery: 0 } };
 }
 
 export const uid = (prefix = 'e') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -161,6 +161,9 @@ export function normalize(data) {
   out.settings.notify = Boolean(out.settings.notify);
   if (!TEXT_SIZES[out.settings.text]) out.settings.text = 'md';
   if (!['auto', 'ko', 'en'].includes(out.settings.lang)) out.settings.lang = 'auto';
+  // 열이 나는 동안 체온 재기 간격(시간) — 0 은 끔. 그 밖의 값은 끔으로
+  if (![0, 2, 3, 4].includes(Number(out.settings.measureEvery))) out.settings.measureEvery = 0;
+  out.settings.measureEvery = Number(out.settings.measureEvery);
   if (!out.children.some((c) => c.id === out.settings.activeChildId)) {
     out.settings.activeChildId = out.children[0] ? out.children[0].id : null;
   }
