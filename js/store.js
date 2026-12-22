@@ -189,6 +189,12 @@ export function entriesOf(childId) {
   return state.entries.filter((e) => e.childId === childId).sort((a, b) => (a.at < b.at ? 1 : -1));
 }
 
+// 기록 목록의 종류 거르기 — 'all' 이면 그대로. 종류는 저장된 type(temp · med · symptom)
+export const KIND_TYPES = { temp: 'temp', med: 'med', symptom: 'symptom' };
+export function byKind(entries, kind) {
+  return kind === 'all' || !KIND_TYPES[kind] ? entries : entries.filter((e) => e.type === KIND_TYPES[kind]);
+}
+
 export function setActive(childId) {
   state.settings.activeChildId = childId;
   save();

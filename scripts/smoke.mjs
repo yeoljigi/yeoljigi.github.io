@@ -130,6 +130,13 @@ try {
     await shot(`calc-${i + 1}`);
   }
 
+  // 기록 목록 종류 거르기 — 해열제만 · 다시 전체
+  await open();
+  await click('[data-view=log]');
+  await click('[data-kind=med]', '기록 종류 해열제 단추');
+  if (!(await evaluate(`document.querySelector('[data-kind=med]').getAttribute('aria-pressed') === 'true'`))) errors.push('종류 거르기 단추가 눌린 상태가 안 됨');
+  await click('[data-kind=all]', '기록 종류 전체 단추');
+
   if (process.env.SHOTS) {
     for (const lang of ['ko', 'en']) {
       for (const theme of ['light', 'dark']) {

@@ -50,6 +50,9 @@ export const EN = {
   '최근 24시간 그래프': 'Last 24 hours chart',
   '최근 24시간': 'Last 24 hours',
   '전체 기록': 'All records',
+  '종류': 'Kind',
+  '전체': 'All',
+  '이 종류의 기록이 없어요.': 'No records of this kind.',
   '최근 기록': 'Recent',
   '이 앱은 기록을 돕는 도구예요. 약은 포장 설명서와 의사 · 약사의 지시를 먼저 따르세요.':
     'This app helps you keep records. For medicines, follow the package leaflet and your doctor or pharmacist first.',

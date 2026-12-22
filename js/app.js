@@ -31,6 +31,7 @@ const NOT_DEVICE = '본 제품은 의료기기가 아니므로 질병 유무를 
 const notDevice = () => (isEn() ? `${esc(t(NOT_DEVICE))}<br><span lang="ko">${esc(NOT_DEVICE)}</span>` : esc(NOT_DEVICE));
 let view = 'home';
 let range = 24;
+let logKind = 'all'; // 기록 목록 거르기 — all · temp · med · symptom (세션 안에서만)
 const calcState = { medId: null };
 
 const root = $('#app');
@@ -201,8 +202,9 @@ function logView() {
   const child = store.activeChild();
   if (!child) return welcome();
   const history = store.entriesOf(child.id);
+  const shown = store.byKind(history, logKind);
   const groups = [];
-  for (const e of history) {
+  for (const e of shown) {
     const label = dayLabel(e.at);
     if (!groups.length || groups[groups.length - 1].label !== label) groups.push({ label, items: [] });
     groups[groups.length - 1].items.push(e);
@@ -212,8 +214,11 @@ function logView() {
       <span class="seg" role="group" aria-label="${t('기간')}">${[24, 72, 168].map((h) => `<button type="button" data-range="${h}"
         aria-pressed="${range === h}">${h === 24 ? t('{h}시간', { h: 24 }) : t('{n}일', { n: h / 24 })}</button>`).join('')}</span></h2>
       ${tempChart(history, { hours: range, now: new Date() })}</section>
+    ${history.length ? `<div class="chips" role="group" aria-label="${t('종류')}" style="margin:0 0 12px">${[['all', '전체'], ['temp', '체온'], ['med', '해열제'], ['symptom', '증상']]
+      .map(([k, l]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${logKind === k}">${t(l)}</button>`).join('')}</div>` : ''}
     ${groups.length ? groups.map((g) => `<div class="day">${esc(g.label)}</div>
       <div class="rows">${g.items.map((e) => rowHtml(e)).join('')}</div>`).join('')
+    : history.length ? `<div class="card" style="text-align:center"><p class="muted" style="margin:6px 0 0">${t('이 종류의 기록이 없어요.')}</p></div>`
     : `<div class="card" style="text-align:center"><p class="muted" style="margin:6px 0 14px">${t('아직 기록이 없어요.')}</p>
         <button class="btn primary" data-new="temp">${t('체온 기록하기')}</button></div>`}`;
   return shell(inner, t('{name} 기록', { name: child.name }), `<button class="icon-btn" data-share aria-label="${t('진료용 요약 보내기')}">${icon('share')}</button>`);
@@ -594,6 +599,7 @@ root.addEventListener('click', async (ev) => {
     const entry = store.get().entries.find((e) => e.id === d.entry);
     if (child && entry) editEntry(child, entry);
   } else if (d.range) { range = Number(d.range); render(); }
+  else if (d.kind) { logKind = d.kind; render(); }
   else if ('share' in d) shareSummary();
   else if ('helpDose' in d) helpDose();
   else if ('helpEr' in d) helpEr();
